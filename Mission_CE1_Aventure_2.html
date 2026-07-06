@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission CE1 — L'Aventure de l'été</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#161B33; --navy-light:#232B52; --cream:#FFF8EC;
+    --gold:#FFC93C; --coral:#FF6B6B; --blue:#4A7FE0; --green:#31C48D;
+    --purple:#9B6BF0; --orange:#FF9F43; --pink:#FF6B9D; --teal:#2FC4B2;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--navy);
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.5) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 90px 120px, rgba(255,255,255,.4) 100%, transparent),
+      radial-gradient(2px 2px at 160px 60px, rgba(255,255,255,.5) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 220px 180px, rgba(255,255,255,.35) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 280px 40px, rgba(255,255,255,.4) 100%, transparent);
+    background-repeat:repeat; background-size:300px 300px;
+    font-family:'Nunito',sans-serif; color:var(--cream); -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Baloo 2',cursive;}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 80px;}
+  .hero{text-align:center;padding:28px 12px 10px;}
+  .hero .rocket{font-size:52px;display:inline-block;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg);}50%{transform:translateY(-10px) rotate(-4deg);}}
+  .hero h1{font-size:2rem;margin:6px 0 4px;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.25);}
+  .hero p{margin:0;opacity:.85;font-weight:600;font-size:.95rem;}
+  .tracker{margin:26px 0 10px;background:var(--navy-light);border-radius:20px;padding:18px 16px 22px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);}
+  .tracker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .tracker-top .stars-count{font-family:'Baloo 2';font-size:1.15rem;color:var(--gold);}
+  .track{position:relative;height:56px;margin:0 6px;}
+  .track-line{position:absolute;top:26px;left:0;right:0;height:6px;background:rgba(255,255,255,.12);border-radius:3px;}
+  .track-fill{position:absolute;top:26px;left:0;height:6px;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:3px;transition:width .5s ease;}
+  .stops{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;}
+  .stop{width:52px;text-align:center;cursor:pointer;user-select:none;}
+  .stop .dot{width:52px;height:52px;border-radius:50%;background:var(--navy);border:3px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:24px;transition:.25s;}
+  .stop.done .dot{border-color:var(--gold);background:radial-gradient(circle,#3a3560,var(--navy));box-shadow:0 0 14px rgba(255,201,60,.6);}
+  .stop small{display:block;margin-top:4px;font-size:.62rem;font-weight:700;opacity:.75;}
+  .rocket-pos{position:absolute;top:-6px;font-size:26px;transition:left .5s ease;transform:translateX(-50%);}
+  .week{margin-top:34px;}
+  .week-head{border-radius:18px 18px 0 0;padding:16px 18px;display:flex;align-items:center;gap:12px;}
+  .week-head .emoji{font-size:30px;}
+  .week-head h2{margin:0;font-size:1.25rem;color:#101427;}
+  .week-head p{margin:2px 0 0;font-size:.8rem;color:#101427;opacity:.75;font-weight:700;}
+  .week-body{background:var(--navy-light);border-radius:0 0 18px 18px;padding:6px 10px 14px;}
+  .day{margin:10px 6px;border-radius:14px;background:#1D2447;overflow:hidden;border:1px solid rgba(255,255,255,.06);}
+  .day-toggle{width:100%;background:none;border:none;color:var(--cream);padding:13px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:'Baloo 2';font-size:1.02rem;}
+  .day-toggle .left{display:flex;align-items:center;gap:10px;}
+  .badge-circle{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;flex-shrink:0;}
+  .badge-circle.complete{background:var(--gold);color:#161B33;}
+  .chevron{transition:transform .25s;opacity:.7;}
+  .day.open .chevron{transform:rotate(180deg);}
+  .day-content{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+  .day.open .day-content{max-height:3600px;}
+  .cat{margin:0 12px 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border-left:5px solid var(--blue);}
+  .cat.write{border-color:var(--green);}
+  .cat.attention{border-color:var(--purple);}
+  .cat.math{border-color:var(--orange);}
+  .cat.discuss{border-color:var(--pink);}
+  .cat.social{border-color:var(--teal);}
+  .cat.expert{border-color:var(--gold);}
+  .cat-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.88rem;margin-bottom:4px;}
+  .cat-head .time{font-weight:600;opacity:.6;font-size:.75rem;}
+  .cat p{margin:3px 0;font-size:.86rem;line-height:1.4;opacity:.92;}
+  .cat label{display:flex;align-items:flex-start;gap:8px;margin-top:6px;font-size:.82rem;cursor:pointer;opacity:.85;}
+  .cat input[type=checkbox]{margin-top:2px;width:17px;height:17px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;}
+  .answer-btn{margin-top:6px;background:rgba(255,255,255,.1);border:none;color:var(--cream);padding:4px 10px;border-radius:8px;font-size:.75rem;cursor:pointer;font-weight:700;}
+  .answer{display:none;margin-top:5px;font-size:.8rem;font-weight:700;color:var(--gold);}
+  .answer.show{display:block;}
+  .story-box{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.87rem;line-height:1.5;}
+  .subhead{font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;opacity:.65;margin:10px 0 4px;}
+  .calc-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;}
+  .calc-chip{background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px;font-weight:800;font-size:.82rem;cursor:pointer;min-width:66px;text-align:center;}
+  .calc-chip .a{display:none;color:var(--gold);margin-top:3px;font-size:.78rem;}
+  .calc-chip.show .a{display:block;}
+  .game-status{font-size:.8rem;font-weight:700;color:var(--gold);min-height:1.1em;}
+  .odd-row{display:flex;gap:6px;flex-wrap:wrap;}
+  .odd-cell{width:40px;height:40px;background:rgba(255,255,255,.06);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:2px solid transparent;}
+  .odd-cell.correct{border-color:var(--green);background:rgba(49,196,141,.25);}
+  .odd-cell.wrong{border-color:var(--coral);}
+  .find-grid{display:grid;gap:5px;margin:6px 0;}
+  .find-cell{aspect-ratio:1;background:rgba(255,255,255,.06);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;}
+  .find-cell.found{background:rgba(255,201,60,.35);}
+  .mem-grid{display:grid;gap:6px;margin:6px 0;}
+  .mem-card{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;}
+  .mem-card.flipped,.mem-card.matched{background:rgba(255,201,60,.3);}
+  .mem-card.matched{opacity:.55;cursor:default;}
+  .maze-grid{display:grid;margin:6px 0;}
+  .maze-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;box-sizing:border-box;}
+  .maze-cell.path{background:rgba(255,201,60,.35);}
+  .puzzle-note{margin-top:8px;opacity:.6;font-size:.76rem;}
+  footer{text-align:center;margin-top:30px;opacity:.5;font-size:.75rem;}
+  @media(max-width:520px){
+    .stop{width:38px;} .stop .dot{width:38px;height:38px;font-size:18px;} .stop small{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="rocket">🚀</div>
+    <h1>Mission CE1 — L'Aventure de l'été</h1>
+    <p>30 missions, 6 mondes à explorer, plein d'étoiles à gagner !</p>
+  </div>
+  <div class="tracker">
+    <div class="tracker-top">
+      <div class="stars-count">⭐ <span id="starTotal">0</span> / 30 missions accomplies</div>
+      <div class="stars-count" id="expertTotal">🌟 0 défis experts relevés</div>
+    </div>
+    <div class="track">
+      <div class="track-line"></div>
+      <div class="track-fill" id="trackFill" style="width:0%"></div>
+      <div class="rocket-pos" id="rocketPos" style="left:0%">🚀</div>
+      <div class="stops" id="stopsRow"></div>
+    </div>
+  </div>
+  <div id="weeksContainer"></div>
+  <footer>Fait avec ❤️ pour accompagner chaque petite victoire de l'été.</footer>
+</div>
+
+<script>
+const WEEKS = [
+  {id:1, theme:"L'espace", emoji:'🚀', color:'#5B8DEF', days:[1,2,3,4,5]},
+  {id:2, theme:"L'océan", emoji:'🐠', color:'#2FC4B2', days:[6,7,8,9,10]},
+  {id:3, theme:"La jungle", emoji:'🐒', color:'#31C48D', days:[11,12,13,14,15]},
+  {id:4, theme:"Les dinosaures", emoji:'🦖', color:'#FF9F43', days:[16,17,18,19,20]},
+  {id:5, theme:"Les pirates", emoji:'🏴‍☠️', color:'#FF6B6B', days:[21,22,23,24,25]},
+  {id:6, theme:"Les super-héros", emoji:'🦸', color:'#9B6BF0', days:[26,27,28,29,30]},
+];
+
+const WEEK_EMOJIS = {
+  1:['🚀','🌟','🌙','🪐','☄️'],
+  2:['🐠','🐙','🐬','🐢','🦀'],
+  3:['🐒','🐯','🦜','🐜','🍌'],
+  4:['🦖','🦕','🥚','🌋','🦴'],
+  5:['⚓','💰','🦜','🗺️','⛵'],
+  6:['🦸','💥','🛡️','⚡','🎉'],
+};
+
+const CONTENT = {
+1:{story:"Léo prépare son sac pour un voyage vers la Lune. Il cherche sa carte des étoiles, mais elle a disparu ! Bipbip, son robot, propose de l'aider à la retrouver avant le décollage.", sentence:"Léo prépare son sac.", sentence2:"Il aime les voyages.", problem:"Léo compte 5 étoiles puis en voit 4 de plus. Combien voit-il d'étoiles en tout ?", problemA:"9 étoiles", discuss:"Si tu partais dans l'espace, qu'est-ce que tu emporterais avec toi ?", expert:"Je n'ai ni bouche ni yeux mais je brille la nuit. Qui suis-je ?", expertA:"Une étoile"},
+2:{story:"Léo et Bipbip fouillent la fusée de fond en comble. Ils trouvent une case ouverte et entendent un petit bruit étrange. Ils décident de suivre des traces lumineuses jusqu'à la salle des machines.", sentence:"Bipbip cherche des indices lumineux.", sentence2:"Le robot est très curieux.", problem:"Bipbip trouve 8 indices lumineux puis 6 de plus. Combien d'indices a-t-il trouvés ?", problemA:"14 indices", discuss:"Raconte un moment où tu as eu peur, puis où tu as été rassuré.", expert:"3 fusées et 2 fusées, avec 2 astronautes par fusée : combien d'astronautes en tout ?", expertA:"10 astronautes"},
+3:{story:"Dans la salle des machines, Léo et Bipbip découvrent que c'est un petit robot curieux, Nono, qui a emprunté la carte pour regarder les dessins d'étoiles. Nono s'excuse, un peu gêné.", sentence:"Nono a emprunté la carte.", sentence2:"Nono aime regarder les étoiles.", problem:"Nono avait 15 dessins d'étoiles, il en perd 7 en chemin. Combien lui en reste-t-il ?", problemA:"8 dessins", discuss:"Quelle planète aimerais-tu visiter et pourquoi ?", expert:"Range du plus proche au plus loin du Soleil : Mars, Mercure, Terre.", expertA:"Mercure, Terre, Mars"},
+4:{story:"Léo comprend que Nono voulait simplement apprendre. Il décide alors de lui apprendre à lire la carte des étoiles ensemble. Le décollage est un peu retardé, mais tout le monde est content.", sentence:"Léo apprend à lire la carte.", sentence2:"La carte est maintenant complète.", problem:"La fusée transporte 9 passagers, puis 9 robots montent aussi à bord. Combien y a-t-il de voyageurs en tout ?", problemA:"18 voyageurs", discuss:"Décris à quoi ressemblerait ta maison sur la Lune.", expert:"Un astronaute fait 4 pas puis recule de 2. Combien de pas a-t-il avancé en tout ?", expertA:"2 pas"},
+5:{story:"La fusée décolle enfin vers les étoiles ! Léo, Bipbip et Nono regardent la Terre devenir toute petite derrière eux. Une comète passe tout près d'eux : une fin magnifique pour leur première mission.", sentence:"La fusée décolle vers les étoiles.", sentence2:"Le ciel est plein de mystères.", problem:"Il y avait 20 planètes sur la carte, 12 sont maintenant effacées. Combien en reste-t-il de visibles ?", problemA:"8 planètes", discuss:"Si tu rencontrais un extraterrestre, que lui dirais-tu en premier ?", expert:"Trouve l'intrus : Lune, Étoile, Poisson, Planète.", expertA:"Poisson"},
+6:{story:"Mia nage doucement près d'un grand récif de corail. Elle voit une pieuvre cacher quelque chose de brillant dans une vieille épave. Intriguée, Mia décide de s'approcher tout doucement.", sentence:"Mia nage doucement près du grand récif.", sentence2:"Le corail est très coloré.", problem:"Mia compte 7 poissons dans son groupe, puis 7 autres arrivent. Combien sont-ils maintenant ?", problemA:"14 poissons", discuss:"Quel animal marin préfères-tu et pourquoi ?", expert:"J'ai des bras mais pas de mains, je vis dans l'eau. Qui suis-je ?", expertA:"La pieuvre"},
+7:{story:"La pieuvre, qui s'appelle Octavia, cache un coffre plein de perles. Elle explique à Mia qu'elle les collectionne depuis des années, mais qu'elle ne sait pas vraiment quoi en faire.", sentence:"Octavia cache un coffre plein de perles.", sentence2:"Les perles brillent dans l'eau.", problem:"Octavia avait 16 perles, elle en donne 9 à Mia. Combien lui en reste-t-il ?", problemA:"7 perles", discuss:"Raconte une fois où tu as trouvé quelque chose de précieux.", expert:"Un banc de 10 poissons perd 3 poissons. Combien en reste-t-il ?", expertA:"7 poissons"},
+8:{story:"Un dauphin nommé Dodo arrive, tout paniqué : son petit frère est perdu près des rochers ! Mia et Octavia proposent tout de suite de l'aider à le retrouver.", sentence:"Le petit frère du dauphin Dodo a disparu.", sentence2:"Dodo a très peur pour son frère.", problem:"Le groupe de dauphins compte 12 dauphins, puis 8 nouveaux arrivent. Combien sont-ils en tout ?", problemA:"20 dauphins", discuss:"Comment aides-tu un ami quand il est perdu ou triste ?", expert:"Range du plus petit au plus grand : baleine, crevette, dauphin.", expertA:"Crevette, dauphin, baleine"},
+9:{story:"Ensemble, ils suivent une trace de bulles à travers l'eau. Une tortue de mer les guide vers une grotte sombre, où le petit dauphin s'est caché, effrayé par un crabe.", sentence:"La tortue guide Mia vers une grotte sombre.", sentence2:"La grotte est sombre et calme.", problem:"La tortue a nagé 18 minutes puis 6 minutes de moins le lendemain. Combien de minutes a-t-elle nagé la deuxième fois ?", problemA:"12 minutes", discuss:"Si tu étais une tortue, où voyagerais-tu ?", expert:"Trouve l'intrus : requin, dauphin, aigle, poisson.", expertA:"Aigle"},
+10:{story:"Le plongeur Tom découvre leur petit groupe et prend une photo souvenir. Octavia offre une perle à chacun en cadeau. Une très belle journée pleine d'entraide se termine sous le soleil.", sentence:"Tom prend une photo de leur belle journée ensemble.", sentence2:"Le soleil brille sur la mer.", problem:"Tom a pris 9 photos le matin et 8 l'après-midi. Combien de photos a-t-il prises en tout ?", problemA:"17 photos", discuss:"Décris ce que tu imagines au fond de l'océan.", expert:"Chaque étoile de mer a 5 bras. Combien de bras ont 3 étoiles de mer ?", expertA:"15 bras"},
+11:{story:"Kimo le singe découvre un fruit étrange, violet et brillant, tombé d'un grand arbre inconnu. Il n'ose pas y goûter tout de suite et va demander conseil à ses amis.", sentence:"Kimo trouve un fruit étrange tombé d'un grand arbre.", sentence2:"La jungle est pleine de surprises.", problem:"Kimo cueille 14 bananes puis 9 de plus. Combien en a-t-il en tout ?", problemA:"23 bananes", discuss:"Quel animal de la jungle aimerais-tu être et pourquoi ?", expert:"Je vis dans les arbres et j'aime les bananes. Qui suis-je ?", expertA:"Le singe"},
+12:{story:"Le tigre Rajah a très faim, mais il partage tout de même sa dernière mangue avec un jeune tigre affamé. Kimo observe la scène et comprend l'importance de partager.", sentence:"Rajah partage sa dernière mangue avec un jeune tigre affamé.", sentence2:"Le partage rend tout le monde heureux.", problem:"La troupe de singes compte 25 singes, puis 15 nouveaux arrivent. Combien sont-ils maintenant ?", problemA:"40 singes", discuss:"Pourquoi est-ce important de partager avec les autres ?", expert:"Range du plus léger au plus lourd : fourmi, tigre, souris.", expertA:"Fourmi, souris, tigre"},
+13:{story:"Une rivière bloque le chemin de Kimo. Une colonie de fourmis construit alors un pont vivant, en s'accrochant les unes aux autres, pour laisser passer tout le monde en toute sécurité.", sentence:"Les fourmis construisent un pont vivant pour tout le monde.", sentence2:"Les fourmis travaillent bien ensemble.", problem:"Il y avait 30 fourmis sur le pont, 12 s'en vont. Combien en reste-t-il ?", problemA:"18 fourmis", discuss:"Raconte un moment où tu as travaillé en équipe.", expert:"Trouve l'intrus : singe, toucan, tigre, poisson.", expertA:"Poisson"},
+14:{story:"En traversant le pont, Kimo trouve une belle plume magique perdue par le toucan Zaza. La plume brille légèrement dans la lumière. Il part aussitôt à la recherche de son propriétaire.", sentence:"Kimo découvre une belle plume magique perdue par le toucan Zaza.", sentence2:"La plume est douce et légère.", problem:"Zaza a 19 plumes colorées, elle en trouve 19 de plus. Combien en a-t-elle en tout ?", problemA:"38 plumes", discuss:"Si tu avais une plume magique, à quoi servirait-elle ?", expert:"4 toucans ont chacun 2 plumes colorées. Combien de plumes en tout ?", expertA:"8 plumes"},
+15:{story:"Kimo retrouve enfin Zaza, qui avait perdu espoir de retrouver sa plume. En échange de ce beau geste, Zaza l'aide à identifier le fruit mystérieux : un fruit rare et délicieux, sans aucun danger !", sentence:"Zaza remercie Kimo d'avoir retrouvé sa plume si précieuse.", sentence2:"Le fruit a un goût délicieux.", problem:"L'explorateur a marché 45 minutes, puis 27 minutes de moins le lendemain. Combien de minutes a-t-il marché le second jour ?", problemA:"18 minutes", discuss:"Décris une aventure imaginaire dans la jungle.", expert:"Un explorateur avance de 6 pas puis recule de 4. Combien de pas a-t-il avancé en tout ?", expertA:"2 pas"},
+16:{story:"Rex, le petit dinosaure, sort tout juste de son œuf. Le monde lui semble immense et un peu effrayant. Sa maman lui apprend patiemment ses premiers pas dans la forêt préhistorique.", sentence:"Rex, le petit dinosaure, sort tout juste de son œuf aujourd'hui.", sentence2:"Sa maman le protège avec amour.", problem:"Il y a 5 nids avec 2 œufs chacun. Combien d'œufs y a-t-il en tout ?", problemA:"10 œufs", discuss:"Quel dinosaure préfères-tu et pourquoi ?", expert:"Je suis énorme, j'ai de longues dents et je vivais il y a très longtemps. Qui suis-je ?", expertA:"Un dinosaure"},
+17:{story:"Un jeune tricératops défend farouchement son territoire quand un intrus s'approche trop près. Rex observe la scène et comprend qu'il faut parfois être courageux pour défendre ce qui compte vraiment.", sentence:"Le jeune tricératops protège fièrement son territoire contre un intrus.", sentence2:"Le courage aide à se défendre.", problem:"Le troupeau compte 2 groupes de 6 tricératops. Combien de tricératops en tout ?", problemA:"12 tricératops", discuss:"Comment protèges-tu les choses qui sont importantes pour toi ?", expert:"Range du plus petit au plus grand : vélociraptor, tyrannosaure, compsognathus.", expertA:"Compsognathus, vélociraptor, tyrannosaure"},
+18:{story:"Bien plus tard, une scientifique nommée Léa découvre d'énormes empreintes fossilisées dans le sable chaud du désert. Elle se demande quel animal immense a bien pu laisser une trace aussi grande.", sentence:"Léa, la scientifique, découvre d'énormes empreintes fossilisées dans le sable chaud.", sentence2:"Les fossiles racontent une longue histoire.", problem:"Léa mesure 2 empreintes de 4 mètres chacune. Quelle distance cela représente-t-il en tout ?", problemA:"8 mètres", discuss:"Si tu étais scientifique, quelle découverte aimerais-tu faire ?", expert:"Trouve l'intrus : tricératops, tyrannosaure, éléphant, diplodocus.", expertA:"Éléphant"},
+19:{story:"Rex a très soif. Il part avec tout son troupeau à la recherche d'une source d'eau, suivant l'odeur de l'humidité à travers la savane devenue toute sèche sous le soleil.", sentence:"Rex part avec tout son troupeau à la recherche d'une source d'eau.", sentence2:"Le troupeau avance ensemble dans la savane.", problem:"Rex a marché 2 fois 9 kilomètres pour trouver de l'eau. Quelle distance a-t-il parcourue ?", problemA:"18 kilomètres", discuss:"Raconte une fois où tu as eu très soif ou très faim.", expert:"Un dinosaure fait 3 pas de 2 mètres. Quelle distance a-t-il parcourue ?", expertA:"6 mètres"},
+20:{story:"La pluie arrive enfin et une rivière se forme dans la vallée. Toute la famille de Rex la traverse ensemble, avec prudence, pour atteindre une magnifique vallée verdoyante de l'autre côté.", sentence:"La famille de Rex traverse prudemment la rivière pour atteindre une vallée verdoyante.", sentence2:"La vallée est verte et calme.", problem:"Il y avait 55 dinosaures près de la rivière, 38 sont déjà passés de l'autre côté. Combien reste-t-il à traverser ?", problemA:"17 dinosaures", discuss:"Décris comment ta famille t'aide dans les moments difficiles.", expert:"6 œufs plus 6 œufs, avec un nid en plus qui en a 4 de plus. Total ?", expertA:"16 œufs"},
+21:{story:"Théo, jeune mousse sur un grand bateau, trouve un vieux morceau de carte au trésor caché dans une bouteille échouée sur la plage. Une partie de la carte est malheureusement déchirée.", sentence:"Théo, le jeune mousse, trouve une vieille carte au trésor toute déchirée.", sentence2:"Le trésor reste un grand mystère.", problem:"Théo trouve 5 pièces d'or dans 3 coffres différents (5 pièces par coffre). Combien de pièces en tout ?", problemA:"15 pièces", discuss:"Si tu trouvais un trésor, que ferais-tu avec ?", expert:"Je porte un bandeau sur l'œil et je cherche des trésors. Qui suis-je ?", expertA:"Un pirate"},
+22:{story:"Le capitaine Barbe-Rousse hésite longuement entre deux routes pour retrouver le reste de la carte : l'une passe par des récifs dangereux, l'autre est plus longue mais bien plus sûre.", sentence:"Le capitaine Barbe-Rousse hésite longtemps entre deux routes dangereuses pour continuer le voyage.", sentence2:"Le capitaine choisit avec prudence.", problem:"Le trésor contient 4 sacs de 5 pièces d'or chacun. Combien de pièces au total ?", problemA:"20 pièces", discuss:"Comment décides-tu quand tu as un choix difficile à faire ?", expert:"Range du plus petit au plus grand trésor : 12, 30, 5 pièces.", expertA:"5, 12, 30"},
+23:{story:"Une terrible tempête surprend le bateau en pleine nuit. Théo s'accroche de toutes ses forces et aide à tenir la barre pendant que l'équipage attache les voiles à toute vitesse.", sentence:"Une terrible tempête surprend tout l'équipage du bateau en pleine nuit noire.", sentence2:"L'équipage reste soudé dans la tempête.", problem:"Il y a 5 rangées de 6 tonneaux sur le bateau. Combien de tonneaux en tout ?", problemA:"30 tonneaux", discuss:"Raconte un moment où tu as eu peur pendant une tempête ou un orage.", expert:"Trouve l'intrus : bateau, perroquet, trésor, dinosaure.", expertA:"Dinosaure"},
+24:{story:"Le lendemain, le perroquet Coco répète sans arrêt des mots étranges que personne ne comprend vraiment. Théo se demande soudain si Coco ne connaîtrait pas l'emplacement exact du trésor depuis le début !", sentence:"Le perroquet Coco répète sans arrêt des mots étranges que personne ne comprend vraiment.", sentence2:"Coco garde bien son secret.", problem:"Le coffre du perroquet contenait 40 pièces, on en retire 15 pour les partager. Combien en reste-t-il ?", problemA:"25 pièces", discuss:"Quel secret aimerais-tu garder comme un trésor précieux ?", expert:"3 rangées de 5 pièces dans un coffre. Combien de pièces au total ?", expertA:"15 pièces"},
+25:{story:"Deux pirates rivaux, qui se disputaient depuis des années, doivent finalement s'allier pour franchir ensemble un pont piégé. Ensemble, ils découvrent enfin le trésor et décident de le partager en paix.", sentence:"Les deux pirates rivaux s'allient enfin pour franchir ensemble le pont piégé du trésor.", sentence2:"La paix vaut mieux que la rivalité.", problem:"Les deux pirates partagent 40 pièces d'or trouvées ensemble. Combien chacun en reçoit-il ?", problemA:"20 pièces", discuss:"Pourquoi est-il important de s'entraider même avec quelqu'un qu'on aime moins ?", expert:"Deux pirates partagent 20 pièces également. Combien chacun ?", expertA:"10 pièces"},
+26:{story:"Zoé remarque un jour qu'elle peut soulever des objets bien plus lourds qu'elle ne le pensait possible. Étonnée, elle se demande si elle a en fait un super-pouvoir caché depuis toujours.", sentence:"Zoé remarque qu'elle peut soulever des objets bien plus lourds qu'elle ne le pensait.", sentence2:"Son pouvoir la surprend beaucoup.", problem:"Zoé soulève 2 caisses de 7 kilos chacune. Combien de kilos soulève-t-elle en tout ?", problemA:"14 kilos", discuss:"Si tu avais un super-pouvoir, lequel choisirais-tu ?", expert:"Trouve l'intrus : cape, masque, super-pouvoir, poisson.", expertA:"Poisson"},
+27:{story:"Un chat est coincé tout en haut d'un arbre, pendant qu'un ami est bloqué de l'autre côté de la ville au même moment. Zoé doit vite choisir qui aider en premier.", sentence:"Zoé doit choisir rapidement entre sauver son ami ou protéger toute la ville entière.", sentence2:"Chaque choix compte pour un héros.", problem:"L'équipe de héros compte 5 groupes de 4 héros chacun. Combien de héros en tout ?", problemA:"20 héros", discuss:"Qu'est-ce que le courage veut dire pour toi ?", expert:"Chaque héros de l'équipe (4) porte 2 badges. Combien de badges en tout ?", expertA:"8 badges"},
+28:{story:"Zoé rejoint une équipe de jeunes héros. Ils doivent apprendre petit à petit à travailler ensemble, même quand ils ne sont pas tous d'accord sur le plan à suivre pour réussir.", sentence:"L'équipe de jeunes héros apprend petit à petit à travailler ensemble malgré leurs différences.", sentence2:"L'équipe devient plus forte ensemble.", problem:"Chacun des 4 héros de l'équipe gagne 10 points. Combien de points l'équipe a-t-elle en tout ?", problemA:"40 points", discuss:"Pourquoi est-ce parfois difficile de travailler en équipe, et comment fait-on pour bien y arriver ?", expert:"Un héros perd 5 points sur ses 30. Combien lui en reste-t-il ?", expertA:"25 points"},
+29:{story:"Juste avant une mission très importante, Zoé a peur et doute un peu de ses pouvoirs. Ses amis lui rappellent alors que le courage, ce n'est pas de ne jamais avoir peur, mais d'avancer quand même.", sentence:"Juste avant sa mission la plus importante, Zoé retrouve tout son courage grâce à ses amis.", sentence2:"Le courage grandit avec les amis.", problem:"Zoé avait 48 points, elle en perd 19 pendant l'entraînement. Combien lui en reste-t-il ?", problemA:"29 points", discuss:"Raconte un moment où tu t'es senti moins fort mais où tu as quand même réussi.", expert:"12 + 15 + 8 = ?", expertA:"35"},
+30:{story:"Le dernier jour de l'été, tous les héros se retrouvent pour fêter leurs missions accomplies. Zoé réalise qu'elle a beaucoup grandi, mission après mission, tout au long de l'été.", sentence:"Le dernier jour de l'été, tous les héros se retrouvent enfin pour fêter leurs trente missions accomplies.", sentence2:"L'été se termine en beauté.", problem:"Bilan de l'été : additionne 12 + 15 + 8 missions accomplies par trois groupes de héros. Combien cela fait-il en tout ?", problemA:"35 missions", discuss:"Quelle mission de l'été t'a rendu le plus fier, et pourquoi ?", expert:"BONUS : compte tes étoiles ! Combien de missions as-tu accomplies sur les 30 ?", expertA:"À toi de compter tes étoiles ⭐"},
+};
+
+const SOCIAL = ["Dire bonjour en regardant la personne.","Poser une question à quelqu'un.","Attendre son tour avant de parler.","Regarder son interlocuteur quelques secondes."];
+
+let state = {};
+let memState = {};
+
+function weekOf(day){ return Math.ceil(day/5); }
+
+function mulberry32(seed){
+  return function(){
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffleWithRng(arr, rng){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function genMentalCalcs(day){
+  const week = weekOf(day);
+  const rng = mulberry32(day*97+13);
+  const calcs = [];
+  function pushAdd(max){ const a=1+Math.floor(rng()*max); const b=1+Math.floor(rng()*max); calcs.push({q:`${a} + ${b}`, a:a+b}); }
+  function pushSub(max){ let a=1+Math.floor(rng()*max); let b=1+Math.floor(rng()*max); if(b>a){const tmp=a;a=b;b=tmp;} calcs.push({q:`${a} − ${b}`, a:a-b}); }
+  function pushMul(table){ const b=1+Math.floor(rng()*10); calcs.push({q:`${table} × ${b}`, a:table*b}); }
+  if(week===1){ pushAdd(10); pushAdd(10); pushAdd(10); pushSub(18); pushSub(18); }
+  else if(week===2){ pushAdd(12); pushAdd(12); const a=1+Math.floor(rng()*9); calcs.push({q:`${a} + ${a}`, a:a*2}); pushSub(20); pushSub(20); }
+  else if(week===3){ pushAdd(30); pushAdd(30); pushAdd(30); pushSub(50); pushSub(50); }
+  else if(week===4){ pushMul(2); pushMul(2); pushAdd(35); pushSub(60); pushSub(60); }
+  else if(week===5){ pushMul(2); pushMul(5); pushAdd(40); pushSub(80); pushSub(80); }
+  else { pushMul(2); pushMul(5); pushAdd(45); pushSub(90); pushSub(90); }
+  return calcs;
+}
+function calcRowHtml(day){
+  return genMentalCalcs(day).map(c=>`<div class="calc-chip" onclick="this.classList.toggle('show')"><div class="q">${c.q} = ?</div><div class="a">${c.a}</div></div>`).join('');
+}
+
+function oddOneOutHtml(day){
+  const week = weekOf(day);
+  const emojis = WEEK_EMOJIS[week];
+  const rng = mulberry32(day*31+7);
+  const base = emojis[Math.floor(rng()*emojis.length)];
+  let diff = emojis[Math.floor(rng()*emojis.length)];
+  while(diff===base){ diff = emojis[Math.floor(rng()*emojis.length)]; }
+  const count = 5+week;
+  const oddIndex = Math.floor(rng()*count);
+  let cells='';
+  for(let i=0;i<count;i++){
+    const isOdd = i===oddIndex;
+    cells += `<div class="odd-cell" onclick="handleOdd(this,${isOdd})">${isOdd?diff:base}</div>`;
+  }
+  return `<p><b>Cherche l'intrus</b> — clique sur l'image différente des autres !</p><div class="odd-row">${cells}</div><p class="game-status"></p>`;
+}
+function handleOdd(el,isOdd){
+  const status = el.parentElement.nextElementSibling;
+  if(isOdd){ el.classList.add('correct'); if(status) status.textContent="Bravo, tu as trouvé l'intrus ! 🎉"; }
+  else { el.classList.add('wrong'); if(status) status.textContent="Essaie encore !"; setTimeout(function(){el.classList.remove('wrong');},500); }
+}
+
+function findGridHtml(day){
+  const week = weekOf(day);
+  const emojis = WEEK_EMOJIS[week];
+  const rng = mulberry32(day*53+11);
+  const size = 3+Math.min(3,Math.ceil(week/2));
+  const target = emojis[Math.floor(rng()*emojis.length)];
+  const others = emojis.filter(function(e){return e!==target;});
+  const total = size*size;
+  const targetCount = 3+Math.floor(week/2);
+  const positions = new Set();
+  while(positions.size<targetCount){ positions.add(Math.floor(rng()*total)); }
+  let cells='';
+  for(let i=0;i<total;i++){
+    const isTarget = positions.has(i);
+    const emoji = isTarget ? target : others[Math.floor(rng()*others.length)];
+    cells += `<div class="find-cell" data-target="${isTarget?1:0}" onclick="handleFind(this,${day})">${emoji}</div>`;
+  }
+  return `<p><b>Cherche et trouve</b> — clique sur les ${targetCount} ${target} cachés !</p><div class="find-grid" style="grid-template-columns:repeat(${size},1fr)">${cells}</div><p class="game-status" id="find-status-${day}">Trouvés : <span id="find-count-${day}">0</span> / ${targetCount}</p>`;
+}
+function handleFind(el, day){
+  if(el.classList.contains('found')) return;
+  if(el.getAttribute('data-target')==='1'){
+    el.classList.add('found');
+    const countEl = document.getElementById('find-count-'+day);
+    countEl.textContent = parseInt(countEl.textContent)+1;
+  } else {
+    el.style.opacity='0.3';
+    setTimeout(function(){ el.style.opacity='1'; },300);
+  }
+}
+
+function memoryHtml(day){
+  const week = weekOf(day);
+  const emojis = WEEK_EMOJIS[week];
+  const rng = mulberry32(day*71+3);
+  const pairs = 3+Math.floor(week/2);
+  const chosen = shuffleWithRng(emojis, rng).slice(0, Math.min(pairs, emojis.length));
+  const deck = shuffleWithRng(chosen.concat(chosen), rng);
+  let cells='';
+  deck.forEach(function(val){ cells += `<div class="mem-card" data-value="${val}" data-day="${day}" onclick="handleMemory(this)">?</div>`; });
+  const cols = chosen.length<=4?4:5;
+  return `<p><b>Jeu de mémoire</b> — retrouve les paires !</p><div class="mem-grid" id="mem-grid-${day}" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div><p class="game-status" id="mem-status-${day}"></p>`;
+}
+function handleMemory(el){
+  const day = el.getAttribute('data-day');
+  if(!memState[day]) memState[day] = {first:null, lock:false};
+  const st = memState[day];
+  if(st.lock || el.classList.contains('matched') || el.classList.contains('flipped')) return;
+  el.textContent = el.getAttribute('data-value');
+  el.classList.add('flipped');
+  if(!st.first){ st.first = el; return; }
+  st.lock = true;
+  const first = st.first;
+  if(first.getAttribute('data-value')===el.getAttribute('data-value') && first!==el){
+    first.classList.add('matched'); el.classList.add('matched');
+    st.first=null; st.lock=false;
+    checkMemoryDone(day);
+  } else {
+    setTimeout(function(){
+      first.classList.remove('flipped'); first.textContent='?';
+      el.classList.remove('flipped'); el.textContent='?';
+      st.first=null; st.lock=false;
+    },700);
+  }
+}
+function checkMemoryDone(day){
+  const cards = document.querySelectorAll('#mem-grid-'+day+' .mem-card');
+  const allMatched = Array.from(cards).every(function(c){return c.classList.contains('matched');});
+  if(allMatched){
+    const status = document.getElementById('mem-status-'+day);
+    if(status) status.textContent = 'Bravo, toutes les paires trouvées ! 🎉';
+  }
+}
+
+function mazeHtml(day){
+  const week = weekOf(day);
+  const n = Math.min(5+week, 10);
+  const rng = mulberry32(day*113+5);
+  const grid = [];
+  for(let r=0;r<n;r++){ const row=[]; for(let c=0;c<n;c++){ row.push({N:true,S:true,E:true,W:true,visited:false}); } grid.push(row); }
+  function neighbors(r,c){
+    const dirs=[['N',-1,0,'S'],['S',1,0,'N'],['E',0,1,'W'],['W',0,-1,'E']];
+    const res=[];
+    for(let i=0;i<dirs.length;i++){
+      const dir=dirs[i][0], dr=dirs[i][1], dc=dirs[i][2], opp=dirs[i][3];
+      const nr=r+dr, nc=c+dc;
+      if(nr>=0 && nr<n && nc>=0 && nc<n && !grid[nr][nc].visited) res.push([nr,nc,dir,opp]);
+    }
+    return res;
+  }
+  function carve(r,c){
+    grid[r][c].visited = true;
+    const nbs = shuffleWithRng(neighbors(r,c), rng);
+    for(let i=0;i<nbs.length;i++){
+      const nr=nbs[i][0], nc=nbs[i][1], dir=nbs[i][2], opp=nbs[i][3];
+      if(!grid[nr][nc].visited){
+        grid[r][c][dir]=false; grid[nr][nc][opp]=false;
+        carve(nr,nc);
+      }
+    }
+  }
+  carve(0,0);
+  const theme = WEEK_EMOJIS[week][0];
+  let cells='';
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      const cell = grid[r][c];
+      const style = `border-top:${cell.N?'2px solid rgba(255,255,255,.5)':'2px solid transparent'};border-left:${cell.W?'2px solid rgba(255,255,255,.5)':'2px solid transparent'};border-right:${cell.E?'2px solid rgba(255,255,255,.5)':'2px solid transparent'};border-bottom:${cell.S?'2px solid rgba(255,255,255,.5)':'2px solid transparent'};`;
+      let content='';
+      if(r===0 && c===0) content=theme;
+      if(r===n-1 && c===n-1) content='🏁';
+      cells += `<div class="maze-cell" style="${style}" onclick="this.classList.toggle('path')">${content}</div>`;
+    }
+  }
+  return `<p><b>Labyrinthe</b> — trace le chemin du départ à l'arrivée en cliquant sur les cases !</p><div class="maze-grid" style="grid-template-columns:repeat(${n},1fr)">${cells}</div>`;
+}
+
+function attentionHtml(day){
+  const type = day % 4;
+  let html;
+  if(type===1) html = memoryHtml(day);
+  else if(type===2) html = oddOneOutHtml(day);
+  else if(type===3) html = findGridHtml(day);
+  else html = mazeHtml(day);
+  html += `<p class="puzzle-note">Ou utilise un de tes puzzles si tu préfères !</p>`;
+  return html;
+}
+
+async function loadState(){
+  try{ const res = await window.storage.get('ce1-progress'); state = res ? JSON.parse(res.value) : {}; }
+  catch(e){ state = {}; }
+  render();
+}
+async function saveState(){
+  try{ await window.storage.set('ce1-progress', JSON.stringify(state)); } catch(e){}
+}
+function getDay(d){
+  if(!state[d]) state[d] = {lecture:false, write:false, attention:false, math:false, discuss:false, social:false, expert:false};
+  return state[d];
+}
+function isDayComplete(d){
+  const s = getDay(d);
+  return s.lecture && s.write && s.attention && s.math && s.discuss && s.social;
+}
+
+function buildWeeks(){
+  const container = document.getElementById('weeksContainer');
+  container.innerHTML = '';
+  WEEKS.forEach(function(w){
+    const section = document.createElement('div');
+    section.className = 'week';
+    section.innerHTML = `
+      <div class="week-head" style="background:${w.color}">
+        <div class="emoji">${w.emoji}</div>
+        <div>
+          <h2>Semaine ${w.id} — ${w.theme}</h2>
+          <p>Jours ${w.days[0]} à ${w.days[w.days.length-1]} · compréhension, écriture, maths, langage et vie sociale</p>
+        </div>
+      </div>
+      <div class="week-body" id="week-body-${w.id}"></div>
+    `;
+    container.appendChild(section);
+    const body = section.querySelector('#week-body-'+w.id);
+    w.days.forEach(function(d){ body.appendChild(buildDayCard(d)); });
+  });
+}
+
+function buildDayCard(d){
+  const c = CONTENT[d];
+  const social = SOCIAL[(d-1)%SOCIAL.length];
+  const card = document.createElement('div');
+  card.className = 'day';
+  card.id = 'day-'+d;
+  card.innerHTML = `
+    <button class="day-toggle" onclick="toggleDay(${d})">
+      <span class="left"><span class="badge-circle" id="badge-${d}">${d}</span> Jour ${d}</span>
+      <span class="chevron">▾</span>
+    </button>
+    <div class="day-content">
+      <div class="cat">
+        <div class="cat-head">📖 Lecture <span class="time">10-15 min</span></div>
+        <div class="story-box">${c.story}</div>
+        <p>Après la lecture, répondre à : Qui ? Où ? Pourquoi ? Que pourrait-il se passer ensuite ?</p>
+        <label><input type="checkbox" data-day="${d}" data-cat="lecture"> Mission lecture accomplie</label>
+      </div>
+      <div class="cat write">
+        <div class="cat-head">✏️ Écriture <span class="time">10 min</span></div>
+        <p><b>Phrases à copier :</b></p>
+        <p>1. « ${c.sentence} »</p>
+        <p>2. « ${c.sentence2} »</p>
+        <p>Vérifier : taille des lettres, espaces, majuscules et points.</p>
+        <label><input type="checkbox" data-day="${d}" data-cat="write"> Mission écriture accomplie</label>
+      </div>
+      <div class="cat attention">
+        <div class="cat-head">🧩 Attention <span class="time">10 min</span></div>
+        ${attentionHtml(d)}
+        <label><input type="checkbox" data-day="${d}" data-cat="attention"> Mission attention accomplie</label>
+      </div>
+      <div class="cat math">
+        <div class="cat-head">🔢 Maths <span class="time">10 min</span></div>
+        <div class="subhead">Calcul mental</div>
+        <div class="calc-row">${calcRowHtml(d)}</div>
+        <div class="subhead">Problème</div>
+        <p>${c.problem}</p>
+        <button class="answer-btn" onclick="toggleAnswer(this)">Voir la réponse</button>
+        <div class="answer">Réponse : ${c.problemA}</div>
+        <label><input type="checkbox" data-day="${d}" data-cat="math"> Mission maths accomplie</label>
+      </div>
+      <div class="cat discuss">
+        <div class="cat-head">💬 Discussion <span class="time">5 min</span></div>
+        <p>${c.discuss}</p>
+        <label><input type="checkbox" data-day="${d}" data-cat="discuss"> Mission discussion accomplie</label>
+      </div>
+      <div class="cat social">
+        <div class="cat-head">🤝 Défi social</div>
+        <p>${social}</p>
+        <label><input type="checkbox" data-day="${d}" data-cat="social"> Défi social relevé</label>
+      </div>
+      <div class="cat expert">
+        <div class="cat-head">🌟 Mission Expert <span class="time">facultatif</span></div>
+        <p>${c.expert}</p>
+        <button class="answer-btn" onclick="toggleAnswer(this)">Voir la réponse</button>
+        <div class="answer">Réponse : ${c.expertA}</div>
+        <label><input type="checkbox" data-day="${d}" data-cat="expert"> Défi expert relevé</label>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function toggleAnswer(btn){ btn.nextElementSibling.classList.toggle('show'); }
+function toggleDay(d){ document.getElementById('day-'+d).classList.toggle('open'); }
+
+function buildStops(){
+  const row = document.getElementById('stopsRow');
+  row.innerHTML = '';
+  WEEKS.forEach(function(w){
+    const stop = document.createElement('div');
+    stop.className = 'stop';
+    stop.id = 'stop-'+w.id;
+    stop.onclick = function(){ document.getElementById('week-body-'+w.id).scrollIntoView({behavior:'smooth', block:'start'}); };
+    stop.innerHTML = `<div class="dot">${w.emoji}</div><small>Sem. ${w.id}</small>`;
+    row.appendChild(stop);
+  });
+}
+
+function render(){
+  let totalDone = 0, totalExpert = 0;
+  for(let d=1; d<=30; d++){
+    const s = getDay(d);
+    const badge = document.getElementById('badge-'+d);
+    if(badge){
+      const complete = isDayComplete(d);
+      badge.classList.toggle('complete', complete);
+      badge.textContent = complete ? '✓' : d;
+      if(complete) totalDone++;
+    }
+    if(s.expert) totalExpert++;
+    ['lecture','write','attention','math','discuss','social','expert'].forEach(function(cat){
+      const box = document.querySelector('input[data-day="'+d+'"][data-cat="'+cat+'"]');
+      if(box) box.checked = !!s[cat];
+    });
+  }
+  document.getElementById('starTotal').textContent = totalDone;
+  document.getElementById('expertTotal').textContent = '🌟 ' + totalExpert + ' défis experts relevés';
+  WEEKS.forEach(function(w){
+    const doneCount = w.days.filter(function(d){return isDayComplete(d);}).length;
+    const stop = document.getElementById('stop-'+w.id);
+    if(stop) stop.classList.toggle('done', doneCount === w.days.length);
+  });
+  const pct = Math.round((totalDone/30)*100);
+  document.getElementById('trackFill').style.width = pct + '%';
+  document.getElementById('rocketPos').style.left = pct + '%';
+}
+
+document.addEventListener('change', function(e){
+  if(e.target.matches('input[type=checkbox][data-day]')){
+    const d = e.target.getAttribute('data-day');
+    const cat = e.target.getAttribute('data-cat');
+    getDay(d)[cat] = e.target.checked;
+    saveState();
+    render();
+  }
+});
+
+buildStops();
+buildWeeks();
+loadState();
+</script>
+</body>
+</html>
